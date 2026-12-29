@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#612f3b">
+<meta name="referrer" content="no-referrer">
+<title>Una caja de recuerdos</title>
+<style>
+:root{color-scheme:light;--wine:#622f3c;--pink:#bb8178;--paper:#f7eedf;--ink:#473330}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 18px;background:radial-gradient(ellipse at 50% 32%,#8d575b,#612f3b 55%,#3a212b 100%);font:16px/1.65 Georgia,'Times New Roman',serif;color:var(--ink);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(45deg,transparent 0 6px,#f8e0ce 7px,transparent 8px 12px)}
+main{position:relative;width:min(100%,478px);background:var(--paper);border-radius:5px;border:1px solid #d7b99a;box-shadow:0 30px 75px #1b0a10a0;padding:34px 38px 38px;text-align:center}
+main:before{content:"";position:absolute;inset:9px;border:1px solid #d8bda1;pointer-events:none}
+.envelope-stack{position:relative;width:205px;height:139px;margin:9px auto 11px;isolation:isolate}
+.paper{position:absolute;left:40px;top:0;width:133px;height:104px;background:#fff8e8;border:1px solid #d5bc98;transform:rotate(-7deg);box-shadow:0 4px 9px #61413040;padding:14px 0 0;color:#956656;font-style:italic;font-size:15px}
+.env{position:absolute;inset:32px 0 0;background:#e9c8a4;border:1px solid #c6a585;box-shadow:0 6px 12px #70472833;border-radius:3px;overflow:hidden;transform:rotate(4deg)}
+.env:before{content:"";position:absolute;inset:0;background:linear-gradient(150deg,#f3deb9,#d9b58b);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.env:after{content:"";position:absolute;inset:0;background:linear-gradient(175deg,#f5dfbe,#d2ac7e);clip-path:polygon(0 0,100% 0,50% 68%)}
+.seal{position:absolute;left:50%;top:61%;z-index:3;width:34px;height:34px;border-radius:47% 53% 49% 51%;transform:translate(-50%,-50%);display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#ba6863,#793742 78%);box-shadow:inset 0 0 0 2px #a7504f,0 3px 5px #704a38a0;color:#f9d4b9;font-size:24px;line-height:1}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9d7664;margin:4px 0 5px}
+h1{font-size:clamp(34px,8vw,44px);font-weight:400;line-height:1.04;margin:0 0 14px;color:var(--wine);letter-spacing:-.045em}
+p{margin:0 auto 21px;max-width:340px;color:#715b51}
+form{text-align:left;margin:23px 0 0}label{display:block;font-size:14px;margin-bottom:6px;color:#795a4f}
+.inputrow{position:relative}input{width:100%;background:#fffaf1;color:var(--ink);border:1px solid #c7ab91;border-radius:3px;font:16px/1.5 Georgia,serif;padding:13px 68px 13px 13px;outline:none}input:focus{border-color:var(--wine);box-shadow:0 0 0 3px #a963741c}.show{position:absolute;right:4px;top:5px;bottom:5px;border:0;background:none;color:#77504b;font:13px Georgia,serif;padding:0 9px;cursor:pointer}
+.unlock{width:100%;margin-top:13px;background:var(--wine);color:#fff5e9;padding:14px;border:1px solid var(--wine);font:16px Georgia,serif;border-radius:3px;cursor:pointer;transition:background .2s,transform .2s;min-height:49px}.unlock:hover{background:#7d4451;transform:translateY(-1px)}.unlock:disabled{opacity:.65;cursor:wait}
+button:focus-visible{outline:2px solid #99714a;outline-offset:3px}
+.error{color:#8f3442;min-height:24px;font-size:14px;margin:7px 0 0;text-align:left}
+small{font-size:13px;color:#9b7d69;display:block;margin-top:8px}
+@media(max-width:420px){main{padding:25px 23px 28px}.envelope-stack{margin-top:1px;transform:scale(.95)}p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<div class="envelope-stack" aria-hidden="true"><div class="paper">Para ti.</div><div class="env"><div class="seal">♡</div></div></div>
+<div class="kicker">Una sorpresa para ti</div>
+<h1>Una caja de recuerdos</h1>
+<p>Hay historias que solo se abren con la llave correcta.</p>
+<form id="gate"><label for="key">Escribe tu clave especial</label><div class="inputrow"><input id="key" type="password" required autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Tu contraseña"><button type="button" class="show" id="show" aria-label="Mostrar contraseña">Ver</button></div><button class="unlock" id="unlock" type="submit">Abrir mi regalo</button><p class="error" id="error" role="status" aria-live="polite"></p></form>
+<small>Solo para quien tiene la llave. ♡</small>
+</main>
+<script>
+'use strict';
+const input=document.getElementById('key'), form=document.getElementById('gate'), status=document.getElementById('error'), submit=document.getElementById('unlock'), show=document.getElementById('show');
+show.addEventListener('click',()=>{const reveal=input.type==='password';input.type=reveal?'text':'password';show.textContent=reveal?'Ocultar':'Ver';show.setAttribute('aria-label',reveal?'Ocultar contraseña':'Mostrar contraseña')});
+function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(submit.disabled)return;
+ status.textContent='';submit.disabled=true;submit.textContent='Abriendo…';
+ const password=input.value.trim().toUpperCase();
+ let payload;
+ try{
+   if(!window.crypto?.subtle)throw Error('unsupported');
+   const r=await fetch('./recuerdos.bin',{cache:'no-store',credentials:'omit'});
+   if(!r.ok)throw Error('network');
+   payload=new Uint8Array(await r.arrayBuffer());
+   if(payload.length<65)throw Error('payload');
+ }catch(e){status.textContent='No pude cargar la caja. Ábrela en un navegador actualizado e inténtalo de nuevo.';submit.disabled=false;submit.textContent='Abrir mi regalo';return;}
+ try{
+   const salt=payload.slice(0,16), nonce=payload.slice(16,28), encrypted=payload.slice(28);
+   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},key,encrypted);
+   const html=new TextDecoder('utf-8',{fatal:true}).decode(clear);
+   input.value='';document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Esa no es la clave. Revísala e inténtalo de nuevo.';input.focus();input.select();submit.disabled=false;submit.textContent='Abrir mi regalo'}
+});
+</script></body></html>
