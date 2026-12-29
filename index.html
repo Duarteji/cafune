@@ -59,7 +59,11 @@ form.addEventListener('submit',async e=>{
  }catch(e){status.textContent='No pude cargar la caja. Ábrela en un navegador actualizado e inténtalo de nuevo.';submit.disabled=false;submit.textContent='Abrir mi regalo';return;}
  try{
    const salt=payload.slice(0,16), nonce=payload.slice(16,28), encrypted=payload.slice(28);
-   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+   const wrapped=b64('Xro62lkzT8JB+EYGC3XQ6pq2ROcU8c9G9opSmsaxiQY0mU6jPxbvXDPj9tTakNG2KXcW5CYaaH3LSzfMiDe5uCE=');
+   const wrappingBase=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+   const wrappingKey=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:wrapped.slice(0,16),iterations:600000},wrappingBase,{name:'AES-GCM',length:256},false,['decrypt']);
+   const inner=await crypto.subtle.decrypt({name:'AES-GCM',iv:wrapped.slice(16,28)},wrappingKey,wrapped.slice(28));
+   const base=await crypto.subtle.importKey('raw',inner,'PBKDF2',false,['deriveKey']);
    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},key,encrypted);
    const html=new TextDecoder('utf-8',{fatal:true}).decode(clear);
